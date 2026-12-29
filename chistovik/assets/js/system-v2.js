@@ -1,0 +1,2 @@
+/*! © 2026 Кирилл Королёв. Код принадлежит автору. Копирование и использование без письменного разрешения запрещены. */
+!function(){var e=window.matchMedia("(min-width: 1024px)");document.addEventListener("click",function(t){if(t.target.closest("[data-nf-cat]"))if(t.preventDefault(),e.matches){var a=document.querySelector("#hd [data-mega-trigger]")||document.querySelector("[data-mega-trigger]");if(!a)return;window.scrollTo(0,0),setTimeout(function(){a.click()},0)}else{var c=document.querySelector("#mh [data-drawer-open]");c&&c.click()}})}();

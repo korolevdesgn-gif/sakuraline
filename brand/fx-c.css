@@ -1,0 +1,34 @@
+/*! © 2026 Кирилл Королёв. Код принадлежит автору. Копирование и использование без письменного разрешения запрещены. */
+
+@property --r{syntax:'<length>';inherits:true;initial-value:0px}
+@property --mx{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --my{syntax:'<percentage>';inherits:true;initial-value:50%}
+.b9-art{--rx:0deg;--ry:0deg;--dx:0;--dy:0;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .7s cubic-bezier(.2,.7,.2,1),--r .5s ease}
+.b9-card.is-move .b9-art{transition:transform .12s linear,--r .5s ease}
+.b9-card.is-lit .b9-art{--r:190px}
+.c-tex{position:absolute;inset:-6%;z-index:1;pointer-events:none;background:var(--tex) center/cover no-repeat;
+  transform:translate(calc(var(--dx) * -10px),calc(var(--dy) * -10px));
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);
+          mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.6) 45%,transparent 100%)}
+.b9-logo,.b9-card:hover .b9-logo{transform:translate(calc(var(--dx) * 10px),calc(var(--dy) * 10px))}
+.b9-card.is-move .b9-logo{transition:transform .12s linear}
+@media (hover:none){
+  .b9-art{--r:150px;animation:c-drift 16s ease-in-out infinite alternate}
+  .c-tex{opacity:.75}
+}
+@keyframes c-drift{0%{--mx:28%;--my:30%}50%{--mx:72%;--my:52%}100%{--mx:38%;--my:78%}}
+@media (prefers-reduced-motion:reduce){
+  .b9-art{animation:none;transform:none}
+  .b9-logo,.b9-card:hover .b9-logo{transform:none}
+}
+.c-tex{display:none}
+.b9-art,.b9-card.is-move .b9-art{transform:none;animation:none}
+.b9-logo,.b9-card:hover .b9-logo{transform:translate(calc(var(--dx) * 14px),calc(var(--dy) * 14px))}
+.b9-pat{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--pat) center/var(--ps) var(--pr,no-repeat);opacity:var(--po)}
+.b9-card[data-deck=kora]{--pat:url(img/pat-kora.svg);--ps:960px 1320px;--po:1}
+.b9-card[data-deck=yozakura]{--pat:url(img/pat-yozakura.svg);--ps:960px 1320px;--po:.75}
+.b9-card[data-deck=black]{--pat:url(img/pat-black.svg);--ps:103.4px 35.2px;--pr:repeat;--po:.1}
+.b9-card[data-deck=sliva]{--pat:url(img/pat-sliva.svg);--ps:960px 1320px;--po:.3}
+.b9-pat{-webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.6) 45%,transparent 100%);
+          mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0%,rgba(0,0,0,.6) 45%,transparent 100%)}
+@media (hover:none) and (prefers-reduced-motion:no-preference){.b9-art{animation:c-drift 16s ease-in-out infinite alternate}}

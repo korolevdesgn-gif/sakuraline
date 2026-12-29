@@ -1,0 +1,16 @@
+/*! © 2026 Кирилл Королёв. Код принадлежит автору. Копирование и использование без письменного разрешения запрещены. */
+
+.b-frames{position:absolute;inset:0;z-index:3}
+.b-frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.b-frames img.is-on{opacity:1}
+.b-seg{position:absolute;z-index:3;left:16px;right:16px;top:16px;display:flex;gap:4px;opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 2px rgba(0,0,0,.35))}
+.b-seg i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden}
+.b-seg b{display:block;width:0;height:100%;background:#fff}
+.b-seg i.is-done b{width:100%}
+.b-seg i.is-now b{animation:b-fill var(--dur,1.4s) linear forwards}
+@keyframes b-fill{to{width:100%}}
+.b9-card.is-peek .b-seg{opacity:1}
+.b9-card.is-peek .b9-badge{opacity:0}
+.b9-card.is-peek .b9-go{filter:drop-shadow(0 0 2px rgba(0,0,0,.4));color:#fff}
+.b9-badge{transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){.b-frames img{transition:none}}

@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- © 2026 Кирилл Королёв. Код принадлежит автору. Копирование и использование без письменного разрешения запрещены. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Комментарии · Sakuraline</title>
+<style>
+body{margin:0;background:#fff;color:#141414;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:40px 24px 96px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:32px;line-height:1.2;font-weight:400}
+h2{margin:48px 0 0;padding-bottom:12px;border-bottom:1px solid #141414;font-size:20px;line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+h2 i{margin-left:8px;color:#66605E;font-style:normal;font-weight:400}
+h1.v{margin-top:72px}
+p{margin:0}
+button{flex:none;min-width:128px;min-height:44px;padding:0 20px;border:0;border-radius:0;background:#141414;color:#fff;font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+button[aria-disabled=true]{background:#66605E;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid #141414;outline-offset:3px}
+article{padding:20px 0;border-bottom:1px solid #E7E1DE}
+a{color:#141414;white-space:nowrap}
+.m{margin-bottom:8px;font-size:14px;color:#66605E}
+.m b{color:#141414;font-weight:500}
+.x{white-space:pre-wrap;overflow-wrap:anywhere}
+.r{margin-top:12px;padding-left:16px;border-left:2px solid #E6CBD0}
+.r .t{margin:0 0 2px}
+.r b{color:#141414;font-weight:500}
+.go{cursor:pointer}
+.go:active{background:#F7F1EE;box-shadow:-16px 0 0 #F7F1EE,16px 0 0 #F7F1EE}
+@media (hover:hover){.go:hover{background:#F7F1EE;box-shadow:-16px 0 0 #F7F1EE,16px 0 0 #F7F1EE}.go:hover .t a{text-decoration-thickness:2px}}
+.o{display:inline-block;margin-left:8px;padding:0 10px;border-radius:999px;background:#141414;color:#fff;font-size:13px;line-height:22px;white-space:nowrap}
+.o.w{background:#E6CBD0;color:#141414}
+.ok .x{color:#66605E}
+.t{margin-top:8px;font-size:14px;color:#66605E}
+#itog{margin-top:12px}
+#itog.e{padding:14px 16px;background:#F7F1EE;color:#141414;font-size:16px}
+@media (max-width:480px){main{padding-top:24px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Комментарии</h1><button type="button" id="obnovit" hidden>Обновить</button></header>
+  <p id="itog" class="t" role="status"></p>
+  <div id="spisok"></div>
+  <noscript><p>Включите в браузере JavaScript: без него комментарии не загрузить.</p></noscript>
+</main>
+<script>
+(() => {
+  const knopka = document.getElementById('obnovit'), itog = document.getElementById('itog'), spisok = document.getElementById('spisok');
+  const MESYATSY = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const BEDA = {
+    ssylka: 'Откройте страницу по личной ссылке. В конце у неё значок # и длинный код, без него комментарии не показать.',
+    key: 'Код в ссылке не подошёл. Проверьте, что ссылка скопирована целиком.',
+    format: 'Скрипт в Google ещё прежний и не умеет отдавать комментарии этой странице. Его нужно обновить.',
+    svyaz: 'Не получилось забрать комментарии. Проверьте интернет и нажмите «Обновить». Если не поможет, проверьте, что ссылка скопирована целиком.'
+  };
+  let zapros = 0, zanyat = false;
+  const kuda = () => { const m = location.hash.match(/([\w-]{30,})(?:\/exec\?k=|\.)([a-f0-9]{32})$/); return m && { url: 'https://script.google.com/macros/s/' + m[1] + '/exec', k: m[2] }; };
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const slovo = (n, a, b, c) => { const t = n % 10, s = n % 100; return n + ' ' + (t === 1 && s !== 11 ? a : t >= 2 && t <= 4 && (s < 12 || s > 14) ? b : c); };
+  const chas = d => d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  const svezhest = x => String(x.upd || x.at || '');
+  function kogda(s) {
+    const d = new Date(s), t = new Date(), den = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5;
+    if (isNaN(d)) return '';
+    const n = den(t) - den(d);
+    return (n === 0 ? 'сегодня' : n === 1 ? 'вчера' : d.getDate() + '\u00a0' + MESYATSY[d.getMonth()] + (d.getFullYear() === t.getFullYear() ? '' : ' ' + d.getFullYear())) + ' в\u00a0' + chas(d);
+  }
+
+  const kto = x => String(x.kto || 'Без имени').replace(/, (iPhone|iPad|Android|Mac|Windows|другое)$/, '');
+  const po = (a, b) => String(a.at) < String(b.at) ? -1 : 1;
+  function sobrat(items) {
+    const re = new Map();
+    items.filter(x => x.re).forEach(x => re.set(x.re, (re.get(x.re) || []).concat(x)));
+    return items.filter(x => !x.re).map(x => {
+      const l = x.q ? [] : (re.get(x.id) || []).sort(po), m = l.filter(y => y.st).pop(), ta = x.ta || [];
+      const o = x.q ? [] : (x.t || []).slice(1).map((t, i) => ({ t, at: ta[i + 1] || '', ed: (x.ed || [])[i + 1], kto: kto(x) })).concat(l.filter(y => y.t && y.t[0]).map(y => ({ t: y.t[0], at: y.at, ed: y.upd > y.at, kto: kto(y) }))).sort(po);
+      return Object.assign({}, x, { otv: o, st: m && m.st !== 'Открыт' ? m.st : '', posl: l.map(svezhest).concat(svezhest(x)).sort().pop() });
+    });
+  }
+  const vremya = x => x.q || !x.ta ? kogda(svezhest(x)) : kogda(x.at) + ((x.ed || [])[0] ? ', поправлено ' + kogda(x.ed[0]) : '');
+  function adres(x) {
+    try { const u = new URL(x.url); if (u.origin === location.origin && u.hash && /^[\w-]+$/.test(x.id)) return u.href + (x.q ? '/' : '/k-') + x.id; } catch (e) { /* адреса нет */ }
+    return '';
+  }
+
+  function kartochka(x) {
+    const a = el('article', x.st ? 'ok' : ''), m = el('p', 'm'), h = adres(x);
+    m.append(el('b', '', x.q || x.place || 'Ко всей странице'), x.q ? '' : [x.scr, x.win].filter(Boolean).map(y => ' · ' + y).join(''));
+    if (x.st) m.append(el('span', x.st === 'Сделано' ? 'o' : 'o w', x.st));
+    a.append(m);
+    (x.t || []).slice(0, 1).forEach(t => a.append(el('p', 'x', t)));
+    const t = el('p', 't', [vremya(x).replace(/^с/, 'С').replace(/^в/, 'В'), x.kto].filter(Boolean).join(' · '));
+    if (h) { const l = el('a', '', 'Открыть на сайте'); l.href = h; l.target = '_blank'; l.rel = 'noopener'; t.append(' · ', l); a.classList.add('go'); }
+    a.append(t);
+    x.otv.forEach(o => { const d = el('div', 'r'), p = el('p', 't'); p.append(el('b', '', o.kto), [kogda(o.at), o.ed ? 'поправлено' : ''].filter(Boolean).map(y => ' · ' + y).join('')); d.append(p, el('p', 'x', o.t)); a.append(d); });
+    return a;
+  }
+  let zhdu = 0;
+  spisok.addEventListener('click', e => {
+    const a = e.target.closest('.go');
+    clearTimeout(zhdu);
+    if (!a || e.target.closest('a') || e.detail > 1) return;
+    const otkryt = () => { const s = getSelection(); if (!(s && !s.isCollapsed && a.contains(s.anchorNode))) a.querySelector('a').click(); };
+    if (e.target.closest('.x') && matchMedia('(hover:hover)').matches) zhdu = setTimeout(otkryt, 300); else otkryt();
+  });
+
+  function gruppy(list) {
+    const g = new Map();
+    list.sort((a, b) => (a.st ? 1 : 0) - (b.st ? 1 : 0) || (a.posl < b.posl ? 1 : -1)).forEach(x => { const p = x.page || 'Без страницы'; g.set(p, (g.get(p) || []).concat(x)); });
+    return [...g].map(([p, l]) => { const s = el('section'), h = el('h2', '', p); h.append(el('i', '', l.length)); s.append(h, ...l.map(kartochka)); return s; });
+  }
+
+  function pokazat(vse) {
+    const items = sobrat(vse.filter(x => x && typeof x === 'object')), c = items.filter(x => !x.q), o = items.filter(x => x.q), posl = items.map(x => x.posl).sort().pop(), r = c.filter(x => x.st).length;
+    spisok.replaceChildren(...gruppy(c), ...(o.length ? [el('h1', 'v', 'Что нужно от вас: ответы'), ...gruppy(o)] : []));
+    skazat((items.length ? [c.length ? slovo(c.length, 'комментарий', 'комментария', 'комментариев') + (r ? ', разобрано ' + r : '') : '', o.length ? slovo(o.length, 'ответ на вопрос', 'ответа на вопросы', 'ответов на вопросы') : ''].filter(Boolean).join(', ') +
+      '. Последняя запись ' + kogda(posl) : 'Пока ничего нет') + '. Проверено в\u00a0' + chas(new Date()) + '.');
+  }
+  function skazat(t, beda) { itog.className = beda ? 't e' : 't'; itog.textContent = t; }
+
+  async function vzyat(a) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 40000);
+    try {
+      const r = await fetch(a.url, { method: 'POST', body: JSON.stringify({ k: a.k }), credentials: 'omit', signal: stop.signal });
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+
+  async function obnovit() {
+    const a = kuda(), moy = ++zapros;
+    knopka.hidden = !a;
+    if (!a) { spisok.replaceChildren(); zanyat = false; return skazat(BEDA.ssylka, true); }
+    zanyat = true; knopka.textContent = 'Обновляю…'; knopka.setAttribute('aria-disabled', 'true');
+    if (!spisok.firstChild) skazat('Загружаю…');
+    let d; try { d = await vzyat(a); } catch (e) { d = {}; }
+    if (moy !== zapros) return;
+    zanyat = false; knopka.textContent = 'Обновить'; knopka.removeAttribute('aria-disabled');
+    if (d && d.ok && Array.isArray(d.items)) {
+      pokazat(d.items);
+      try { localStorage.setItem('kl-vladelets', '1'); } catch (e) { /* браузер не хранит данные */ }
+    } else skazat(BEDA[d && d.why] || BEDA.svyaz, true);
+  }
+
+  knopka.addEventListener('click', () => { if (!zanyat) obnovit(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && spisok.firstChild) setTimeout(() => { if (!zanyat && !document.hidden) obnovit(); }, 2500); });
+  addEventListener('hashchange', () => { spisok.replaceChildren(); obnovit(); });
+  obnovit();
+})();
+</script>
+</body>
+</html>

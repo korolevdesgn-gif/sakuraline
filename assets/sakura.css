@@ -1,0 +1,49 @@
+/*! © 2026 Кирилл Королёв. Код принадлежит автору. Копирование и использование без письменного разрешения запрещены. */
+
+  .hs-sakura-host {
+    --hs-bark: #3D3031;         
+    --hs-bark-light: #85736E;   
+    --hs-bark-dark: #1F1718;    
+    --hs-petal-edge: #FFF5F7;   
+    --hs-petal-mid: #F8D2DC;    
+    --hs-petal-deep: #EBA0B6;   
+    --hs-core: #C9466C;         
+    --hs-stamen: #F3DCCB;       
+    --hs-anther: #D7A445;       
+    --hs-stem: #8A4A50;         
+    --hs-leaf-1: #A0573C;       
+    --hs-leaf-2: #8E9F55;
+  }
+  .hs-sakura-host.hs-sakura-night {
+    --hs-bark: #3A2C31; --hs-bark-light: #B9805F; --hs-bark-dark: #120C10;
+    --hs-petal-edge: #FFF3EA; --hs-petal-mid: #F4C6CF; --hs-petal-deep: #DF91A7; --hs-core: #D3577B;
+    --hs-stamen: #F6DCC0; --hs-anther: #E3B04E; --hs-stem: #7A4048; --hs-leaf-1: #6D4A33; --hs-leaf-2: #5F6E3E;
+  }
+  .hs-sakura-host.hs-sakura-night-bg {
+    background: #15111D !important;
+    color: #EFE6EA !important;
+    border-color: #2D2535 !important;
+    color-scheme: dark;
+  }
+  .hs-sakura-night-bg a, .hs-sakura-night-bg p, .hs-sakura-night-bg li, .hs-sakura-night-bg span,
+  .hs-sakura-night-bg h1, .hs-sakura-night-bg h2, .hs-sakura-night-bg h3, .hs-sakura-night-bg h4, .hs-sakura-night-bg h5 {
+    color: inherit !important;
+  }
+  .hs-sakura {
+    position: relative;
+    width: 100%;
+    height: 470px;
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    .hs-sakura { height: 340px; }
+  }
+  .hs-sakura-layer {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hs-sakura-sky { z-index: 4; }
+  .hs-sakura-fx { z-index: 6; }
